@@ -1,8 +1,13 @@
 ﻿.venv/
 __pycache__/
 *.pyc
+*.pyo
 .env
-data/images_batch/
-*.db
-*.sqlite3
+*.pem
+*.key
+.git/
+node_modules/
+frontend/dist/
 logs/*.jsonl
+data/*.db
+data/*.sqlite3

@@ -1,0 +1,25 @@
+﻿services:
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: mcp-agent-backend
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    volumes:
+      - ../data:/app/data
+      - ../logs:/app/logs
+    expose:
+      - "8000"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    container_name: mcp-agent-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"

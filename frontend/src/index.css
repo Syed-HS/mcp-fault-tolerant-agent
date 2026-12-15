@@ -1,0 +1,114 @@
+:root {
+  /* Warm Stone Palette */
+  --bg-canvas: #EBE2CC;
+  --bg-surface: #DED6C1;
+  --border-hairline: #CFC6B1;
+  --accent-trim: #B7B09E;
+
+  --ink-primary: #1A1714;
+  --ink-secondary: #4A433B;
+
+  /* Semantic Status Tokens (calm, high-contrast on Warm Stone) */
+  --status-ok-bg: #D1DBC6;
+  --status-ok-ink: #233A1D;
+  --status-ok-border: #B6C4A8;
+
+  --status-warn-bg: #E7D8B1;
+  --status-warn-ink: #4F380B;
+  --status-warn-border: #CBB98A;
+
+  --status-err-bg: #E5C9C3;
+  --status-err-ink: #5E1E19;
+  --status-err-border: #C9A39B;
+
+  --status-sync-bg: #D4D9DC;
+  --status-sync-ink: #243440;
+  --status-sync-border: #B5BDC2;
+
+  --status-neutral-bg: #D5CEBC;
+  --status-neutral-ink: #3D3730;
+  --status-neutral-border: #BFB6A2;
+
+  /* Compatibility aliases for existing inline token references */
+  --bg-page: var(--bg-canvas);
+  --bg-card: var(--bg-surface);
+  --bg-subtle: var(--bg-canvas);
+  --text-main: var(--ink-primary);
+  --text-muted: var(--ink-secondary);
+  --border-light: var(--border-hairline);
+  --accent: var(--accent-trim);
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Craft & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --elevation-subtle: 0 1px 2px rgba(26, 23, 20, 0.04);
+
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--accent-trim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
