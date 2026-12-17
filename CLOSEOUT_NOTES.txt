@@ -1,0 +1,2 @@
+﻿Project: Reliable, Fault-Tolerant Tool-Using Agent with a Custom MCP Server on Amazon EC2
+Status: Completed screenshot attached and pushed to GitHub. Stop/terminate EC2 instance in AWS Console to prevent ongoing charges.

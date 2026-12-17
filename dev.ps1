@@ -1,31 +1,20 @@
-﻿param(
-    [switch]$TestOnly
-)
+﻿$ErrorActionPreference = "Stop"
 
-$ErrorActionPreference = "Stop"
 $repoRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
-Set-Location $repoRoot
-
 $py = Join-Path $repoRoot ".venv\Scripts\python.exe"
+$frontendDir = Join-Path $repoRoot "frontend"
+
 if (-not (Test-Path $py)) {
-    throw "Virtual environment not found at $py"
+    throw "Virtual environment Python not found at: $py"
+}
+if (-not (Test-Path (Join-Path $frontendDir "package.json"))) {
+    throw "Frontend package.json not found at: $frontendDir"
 }
 
-Write-Host "[1/3] Checking frontend TypeScript & production build..." -ForegroundColor Cyan
-Push-Location (Join-Path $repoRoot "frontend")
-try {
-    npx tsc --noEmit
-    npm run build
-} finally {
-    Pop-Location
-}
-
-if ($TestOnly) {
-    Write-Host "[2/3] Running pytest suite..." -ForegroundColor Cyan
-    & $py -m pytest -v
-    Write-Host "[3/3] TestOnly check passed." -ForegroundColor Green
-    exit 0
-}
+# Stop any leftover listeners on ports 8000 or 5173 before starting
+Get-NetTCPConnection -LocalPort 8000,5173 -ErrorAction SilentlyContinue |
+    Select-Object -ExpandProperty OwningProcess -Unique |
+    ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
 
 Write-Host "[2/3] Starting FastAPI backend on http://127.0.0.1:8000 ..." -ForegroundColor Cyan
 $backendProc = Start-Process -FilePath $py `
@@ -39,7 +28,7 @@ Start-Sleep -Seconds 2
 Write-Host "[3/3] Starting Vite frontend on http://127.0.0.1:5173 ..." -ForegroundColor Cyan
 $frontendProc = Start-Process -FilePath "npm.cmd" `
     -ArgumentList "run", "dev", "--", "--host", "127.0.0.1", "--port", "5173" `
-    -WorkingDirectory (Join-Path $repoRoot "frontend") `
+    -WorkingDirectory $frontendDir `
     -PassThru `
     -NoNewWindow
 
@@ -49,7 +38,15 @@ Start-Process "http://127.0.0.1:5173" | Out-Null
 Write-Host ""
 Write-Host "Both servers are running in this terminal. Press Ctrl+C to stop both." -ForegroundColor Green
 try {
-    Wait-Process -Id @($backendProc.Id, $frontendProc.Id)
+    $runningPids = @($backendProc, $frontendProc) |
+        Where-Object { $_ -ne $null -and -not $_.HasExited } |
+        ForEach-Object { $_.Id }
+
+    if ($runningPids.Count -gt 0) {
+        Wait-Process -Id $runningPids
+    } else {
+        Write-Warning "Neither server process stayed running; check startup output above."
+    }
 } finally {
     foreach ($p in @($backendProc, $frontendProc)) {
         if ($p -and -not $p.HasExited) {
